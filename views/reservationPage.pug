@@ -1,0 +1,19 @@
+extends layout
+
+block content
+  h1(style='text-align:center')= title
+
+  div(class='container')
+    form(action='' method='POST')
+      div(class='form-group')
+        label(for='phone') Phone Number
+        input#phone.form-control(type='text' name='phoneNo' placeholder='Enter Your Phone Number' required='true')
+        br
+        label(for='plate') Plate Number
+        input#plate.form-control(type='text' name='plateNo' placeholder='Enter Your Car Plate Number' required='true')
+        br
+        label(for='slot') Slote to reserve from 1 to 3
+        input#slot.form-control(type='number' name='slotNo' placeholder='Enter Slot to Reserve' required='true')
+        br
+
+      button.btn.btn-primary.btn-success(type='submit') Request Reservation

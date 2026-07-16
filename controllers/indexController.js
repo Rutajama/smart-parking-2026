@@ -27,7 +27,7 @@ exports.reserveSlonPost = async function(req, res) {
     //get a submitted slot
     let slotFindResult = await Slot.findOne({slotNumber : slotNo});
     let reservedCar = slotFindResult.reservedCar;
-    if(reservedCar != "") { //slot is already reserved
+    if(reservedCar != "none") { //slot is already reserved
       return res.render("reservationPage", {
         title: "Reservation Failed. Slot already reserved.",
       });

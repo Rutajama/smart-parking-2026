@@ -41,7 +41,7 @@ exports.reserveSlonPost = async function(req, res) {
       });
     }
     else {
-      setTimeout(clearReservation, 10000, slotNo);
+      setTimeout(clearReservation, 60000, slotNo);
       // setTimeout(clearReservation(slotNo), 60000);
       return res.render("reservationPage", {
         title: "Reservation succesful!",
@@ -55,7 +55,7 @@ exports.reserveSlonPost = async function(req, res) {
 // async function clearReservation() {
 //   let slotNo = 1;
 async function clearReservation(slotNo) {
-  let findResult = await Slot.updateOne({slotNumber: slotNo}, {reservedCar : ""});
+  let findResult = await Slot.updateOne({slotNumber: slotNo}, {reservedCar : "none"});
 
 }
 exports.chargeParking = async function(req, res) {
@@ -213,11 +213,22 @@ exports.resetReservation = async function(req,res) {
 }
 exports.resetAll = async function(req,res) {
   try {
-    await Slot.updateMany({}, {reservedCar : "", deni : 0, parkedCar : "none"});
+    await Slot.updateMany({}, {reservedCar : "none", deni : 0, parkedCar : "none"});
     res.status(200).send("cleared");
   }
   catch(error) {
     return res.status(401).send(error.message);
   }
 }
-
+exports.getReserves = async function(req,res) {
+  try {
+    let findResult = await Slot.find({});
+    let reserve1 = findResult[0].reservedCar;
+    let reserve2 = findResult[1].reservedCar;
+    let reserve3 = findResult[2].reservedCar;
+    return res.status(200).send(`*${reserve1},${reserve2},${reserve3}#`);
+  }
+  catch(error) {
+    return res.status(401).send(error.message);
+  }
+}

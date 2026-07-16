@@ -13,7 +13,7 @@ const slotSchema = new Schema({
   },
   reservedCar: {
     type: String,
-    default: "",
+    default: "none",
   },
   deni: {
     type: Number,

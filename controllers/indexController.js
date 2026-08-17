@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
 const Slot = require("../models/slot");
-const Settings = require("../models/settings");
+const Deni = require("../models/deni");
 
 exports.index = function(req, res) {
   res.render("index", {
@@ -52,8 +52,6 @@ exports.reserveSlonPost = async function(req, res) {
     return res.status(401).send(error.message);
   }
 };
-// async function clearReservation() {
-//   let slotNo = 1;
 async function clearReservation(slotNo) {
   let findResult = await Slot.updateOne({slotNumber: slotNo}, {reservedCar : "none"});
 
@@ -64,52 +62,59 @@ exports.chargeParking = async function(req, res) {
     let parkedCar2 = req.params.car2;
     let parkedCar3 = req.params.car3;
 
-    //first see if there is change in parked car and reset deni to 0
-    let slotFindResult = await Slot.find({});
-    if(slotFindResult[0].parkedCar != parkedCar1) { //update slot 1 deni to 0
-      await Slot.findOneAndUpdate({slotNumber : 1}, {deni : 0});
-    }
-    if(slotFindResult[1].parkedCar != parkedCar2) { //update slot 2 deni to 0
-      await Slot.findOneAndUpdate({slotNumber : 2}, {deni : 0});
-    }
-    if(slotFindResult[2].parkedCar != parkedCar3) { //update slot 3 deni to 0
-      await Slot.findOneAndUpdate({slotNumber : 3}, {deni : 0});
-    }
-
-    //then update parked cars plate numbers
-    await Slot.findOneAndUpdate({slotNumber : 1},{parkedCar: parkedCar1});
-    await Slot.findOneAndUpdate({slotNumber : 2},{parkedCar: parkedCar2});
-    await Slot.findOneAndUpdate({slotNumber : 3},{parkedCar: parkedCar3});
-
-    //then increment charges
-    let deniLililopo1;
-    let deniLililopo2;
-    let deniLililopo3;
-
-    if(parkedCar1 != "none") {
-      let slotFindResult1 =  await Slot.findOne({slotNumber : 1});
-      if(slotFindResult1.reservedCar != parkedCar1) {
-        deniLililopo1 = slotFindResult1.deni;
-        await Slot.findOneAndUpdate({slotNumber : 1}, {deni : deniLililopo1 + 1000});
+    //charge slot 1
+    if(parkedCar1.length > 5) { //check data validity
+      let findResult = await Deni.findOne({plateNumber : parkedCar1});  //je ipo?
+      if(findResult == null) {
+        let newDeni = new Deni ({
+          amount : 1000,
+          plateNumber : parkedCar1,
+        });
+        newDeni.save();
       }
-    }
-    if(parkedCar2 != "none") {
-      let slotFindResult2 =  await Slot.findOne({slotNumber : 2});
-      if(slotFindResult2.reservedCar != parkedCar2) {
-        deniLililopo2 = slotFindResult2.deni
-        await Slot.findOneAndUpdate({slotNumber : 2}, {deni : deniLililopo2 + 1000});
-      }
-    }
-    if(parkedCar3 != "none") {
-      let slotFindResult3 =  await Slot.findOne({slotNumber : 3});
-      if(slotFindResult3.reservedCar != parkedCar3) {
-        deniLililopo3 = slotFindResult3.deni
-        await Slot.findOneAndUpdate({slotNumber : 3}, {deni : deniLililopo3 + 1000});
+      else {
+        let deniLilillopo = findResult.amount;
+        let deniJipya = deniLilillopo + 1000;
+        await Deni.findOneAndUpdate({plateNumber : parkedCar1}, {amount : deniJipya});
       }
     }
 
-    // return res.send("success");
-    res.redirect("/madeni");
+    //charge slot 2
+    if(parkedCar2.length > 5) { //check data validity
+      let findResult = await Deni.findOne({plateNumber : parkedCar2});  //je ipo?
+      if(findResult == null) {
+        let newDeni = new Deni ({
+          amount : 1000,
+          plateNumber : parkedCar2,
+        });
+        newDeni.save();
+      }
+      else {
+        let deniLilillopo = findResult.amount;
+        let deniJipya = deniLilillopo + 1000;
+        await Deni.findOneAndUpdate({plateNumber : parkedCar2}, {amount : deniJipya});
+      }
+    }
+    
+    //charge slot 1
+    if(parkedCar3.length > 5) { //check data validity
+      let findResult = await Deni.findOne({plateNumber : parkedCar3});  //je ipo?
+      if(findResult == null) {
+        let newDeni = new Deni ({
+          amount : 1000,
+          plateNumber : parkedCar3,
+        });
+        newDeni.save();
+      }
+      else {
+        let deniLilillopo = findResult.amount;
+        let deniJipya = deniLilillopo + 1000;
+        await Deni.findOneAndUpdate({plateNumber : parkedCar3}, {amount : deniJipya});
+      }
+    }
+
+    return res.send("succes");
+
   }
   catch(error) {
     return res.status(401).send(error.message);
@@ -134,18 +139,15 @@ exports.getMadeni = async function(req,res) {
   }
 }
 exports.onaDeni = async function(req,res) {
+  let plate = req.params.plate;
   try {
-    let findResult = await Slot.findMany();
+    let findResult = await Deni.findOne({plateNumber : plate});
 
-    if(findResult.length == 0) {
-      return res.send("search error");
+    if(findResult == null) {
+      return res.send("search error or no result");
     }
-    let deni1 = findResult[0].deni;
-    let deni2 = findResult[1].deni;
-    let deni3 = findResult[2].deni;
-
-    let madeni = [deni1, deni2, deni3];
-    return res.send(mdeni);
+    
+    return res.send(`${findResult.amount}`);
   }
   catch(error) {
     return res.status(401).send(error.message);
@@ -166,16 +168,23 @@ exports.payParkingFeesPost = async function(req,res) {
         title: "Invalid amount",
       });
     }
-    let findResult = await Slot.findOne({parkedCar : plateNo});
+    let findResult = await Deni.findOne({plateNumber : plateNo});
     if(findResult == null) {
       return res.render("resultPage", {
         title: "Invalid plate number",
       });
     }
-    await Slot.findOneAndUpdate({parkedCar : plateNo}, {deni : 0});
-    return res.render("resultPage", {
-      title: "Payment succesful",
-    });
+    if(findResult.amount == amountInt) {
+      await Deni.findOneAndUpdate({plateNumber : plateNo}, {amount : 0});
+      return res.render("resultPage", {
+        title: "Payment succesful",
+      });
+    }
+    else {
+      return res.render("resultPage", {
+        title: "Incorrect amount. Try again",
+      });
+    }
   }
   catch(error) {
     return res.status(401).send(error.message);
@@ -227,6 +236,29 @@ exports.getReserves = async function(req,res) {
     let reserve2 = findResult[1].reservedCar;
     let reserve3 = findResult[2].reservedCar;
     return res.status(200).send(`*${reserve1},${reserve2},${reserve3}#`);
+  }
+  catch(error) {
+    return res.status(401).send(error.message);
+  }
+}
+exports.showRecords = async function(req,res) {
+  try {
+    let findResult = await Deni.find({});
+    return res.render(("records.pug"), {
+      title: "All Records",
+      recordsArray: findResult,
+    });
+  }
+  catch(error) {
+    return res.status(401).send(error.message);
+  }
+}
+exports.clearDebts = async function(req,res) {
+  try {
+    let findResult = await Deni.updateMany({}, {amount : 0});
+    return res.render(("resultPage"), {
+      title: "madeni yamefutwa",
+    });
   }
   catch(error) {
     return res.status(401).send(error.message);

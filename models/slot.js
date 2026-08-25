@@ -7,10 +7,10 @@ const slotSchema = new Schema({
     type: Number,
     required: true,
   },
-  // parkedCar: {
-  //   type: String,
-  //   default: "none",
-  // },
+  parkedCar: {
+    type: String,
+    default: "none",
+  },
   reservedCar: {
     type: String,
     default: "none",

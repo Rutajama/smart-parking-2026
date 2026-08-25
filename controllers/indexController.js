@@ -10,10 +10,31 @@ exports.index = function(req, res) {
     title: "Welcome To Smart Parking System!",
   });
 };
-exports.reserveSlonGet = function(req, res) {
-  res.render("reservationPage", {
-    title: "Make Reservation",
-  });
+exports.reserveSlotGet = async function(req, res) {
+  let findResult = await Slot.find({parkedCar : "none", reservedCar : "none"});
+  // console.log(`find result ${findResult}`)
+  if(findResult.length === 0) {
+    // console.log("found none");
+    res.render("resultPage", {
+      title: "Sorry! No slots are available for now",
+    });
+  }
+  else {
+    // console.log(`result length ${findResult.length}`);
+    let availableSlots = "";
+    for(let i = 0; i < findResult.length; i++) {
+      availableSlots += `${findResult[i].slotNumber}`;
+      if(i != findResult.length - 1) {
+        availableSlots += ",    "
+      }
+      // console.log(`slot number ${findResult[i].slotNumber}`);
+    }
+    // console.log(availableSlots);
+    res.render("reservationPage", {
+      title: "Make Reservation",
+      slots: availableSlots,
+    });
+  }
 };
 exports.reserveSlonPost = async function(req, res) {
   try {
@@ -27,9 +48,15 @@ exports.reserveSlonPost = async function(req, res) {
     //get a submitted slot
     let slotFindResult = await Slot.findOne({slotNumber : slotNo});
     let reservedCar = slotFindResult.reservedCar;
+    let parkedCar = slotFindResult.parkedCar;
     if(reservedCar != "none") { //slot is already reserved
       return res.render("reservationPage", {
         title: "Reservation Failed. Slot already reserved.",
+      });
+    }
+    if(parkedCar != "none") { //slot is already parked
+      return res.render("reservationPage", {
+        title: "Reservation Failed. Slot is occupied.",
       });
     }
     //make reservation
@@ -53,6 +80,7 @@ exports.reserveSlonPost = async function(req, res) {
   }
 };
 async function clearReservation(slotNo) {
+  console.log(`cleaering reservation for slot ${slotNo}`);
   let findResult = await Slot.updateOne({slotNumber: slotNo}, {reservedCar : "none"});
 
 }
@@ -62,54 +90,64 @@ exports.chargeParking = async function(req, res) {
     let parkedCar2 = req.params.car2;
     let parkedCar3 = req.params.car3;
 
+    let slotFindResult = await Slot.find();
     //charge slot 1
-    if(parkedCar1.length > 5) { //check data validity
+    if(parkedCar1.length > 2 & slotFindResult[0].reservedCar == "none") { //check data validity
+      await Slot.findOneAndUpdate({slotNumber : 1}, {parkedCar : parkedCar1});
       let findResult = await Deni.findOne({plateNumber : parkedCar1});  //je ipo?
-      if(findResult == null) {
-        let newDeni = new Deni ({
-          amount : 1000,
-          plateNumber : parkedCar1,
-        });
-        newDeni.save();
-      }
-      else {
-        let deniLilillopo = findResult.amount;
-        let deniJipya = deniLilillopo + 1000;
-        await Deni.findOneAndUpdate({plateNumber : parkedCar1}, {amount : deniJipya});
+      if(parkedCar1 != "none") {
+        if(findResult == null) {
+          let newDeni = new Deni ({
+            amount : 1000,
+            plateNumber : parkedCar1,
+          });
+          newDeni.save();
+        }
+        else {
+          let deniLilillopo = findResult.amount;
+          let deniJipya = deniLilillopo + 1000;
+          await Deni.findOneAndUpdate({plateNumber : parkedCar1}, {amount : deniJipya});
+        }
       }
     }
 
     //charge slot 2
-    if(parkedCar2.length > 5) { //check data validity
+    if(parkedCar2.length > 2 & slotFindResult[1].reservedCar == "none") { //check data validity
+      await Slot.findOneAndUpdate({slotNumber : 2}, {parkedCar : parkedCar2});
       let findResult = await Deni.findOne({plateNumber : parkedCar2});  //je ipo?
-      if(findResult == null) {
-        let newDeni = new Deni ({
-          amount : 1000,
-          plateNumber : parkedCar2,
-        });
-        newDeni.save();
-      }
-      else {
-        let deniLilillopo = findResult.amount;
-        let deniJipya = deniLilillopo + 1000;
-        await Deni.findOneAndUpdate({plateNumber : parkedCar2}, {amount : deniJipya});
+      if(parkedCar2 != "none") {
+        if(findResult == null & parkedCar2 != "none") {
+          let newDeni = new Deni ({
+            amount : 1000,
+            plateNumber : parkedCar2,
+          });
+          newDeni.save();
+        }
+        else {
+          let deniLilillopo = findResult.amount;
+          let deniJipya = deniLilillopo + 1000;
+          await Deni.findOneAndUpdate({plateNumber : parkedCar2}, {amount : deniJipya});
+        }
       }
     }
     
     //charge slot 1
-    if(parkedCar3.length > 5) { //check data validity
+    if(parkedCar3.length > 2 & slotFindResult[2].reservedCar == "none") { //check data validity
+      await Slot.findOneAndUpdate({slotNumber : 3}, {parkedCar : parkedCar3});
       let findResult = await Deni.findOne({plateNumber : parkedCar3});  //je ipo?
-      if(findResult == null) {
-        let newDeni = new Deni ({
-          amount : 1000,
-          plateNumber : parkedCar3,
-        });
-        newDeni.save();
-      }
-      else {
-        let deniLilillopo = findResult.amount;
-        let deniJipya = deniLilillopo + 1000;
-        await Deni.findOneAndUpdate({plateNumber : parkedCar3}, {amount : deniJipya});
+      if(parkedCar3 != "none") {
+        if(findResult == null & parkedCar3 != "none") {
+          let newDeni = new Deni ({
+            amount : 1000,
+            plateNumber : parkedCar3,
+          });
+          newDeni.save();
+        }
+        else {
+          let deniLilillopo = findResult.amount;
+          let deniJipya = deniLilillopo + 1000;
+          await Deni.findOneAndUpdate({plateNumber : parkedCar3}, {amount : deniJipya});
+        }
       }
     }
 
@@ -223,6 +261,7 @@ exports.resetReservation = async function(req,res) {
 exports.resetAll = async function(req,res) {
   try {
     await Slot.updateMany({}, {reservedCar : "none", deni : 0, parkedCar : "none"});
+    await Deni.deleteMany();
     res.status(200).send("cleared");
   }
   catch(error) {

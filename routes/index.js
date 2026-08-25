@@ -7,7 +7,7 @@ router.get("/", indexController.index);
 router.get("/resetReservation", indexController.resetReservation);
 router.get("/reset", indexController.resetAll);
 router.get("/makeSlots", indexController.makeSlots);
-router.get("/reserve", indexController.reserveSlonGet);
+router.get("/reserve", indexController.reserveSlotGet);
 router.get("/madeni", indexController.getMadeni);
 router.get("/pay", indexController.payParkingFeesGet);
 router.get("/reserves", indexController.getReserves);
